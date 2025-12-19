@@ -6,6 +6,8 @@ import Login from "../Pages/Login";
 import Register from "../Pages/Register";
 import AuthLayout from "../layouts/AuthLayout";
 import NewsDetails from "../Pages/NewsDetails";
+import PrivateRoute from "../AuthProvider/PrivateRoute";
+import Loading from "../Pages/Loading";
 
 const router = createBrowserRouter([
         {
@@ -13,13 +15,14 @@ const router = createBrowserRouter([
             Component: HomeLayout,
             children: [
                 {
-                    path: "/category",
+                    path: "",
                     Component: Home
                 },
                 {
                     path: "/category/:id",
                     Component: CategoryNews,
-                    loader: ()=> fetch("/news.json")
+                    loader: ()=> fetch("/news.json"),
+                    hydrateFallbackElement: <Loading></Loading>
                 }
             ]
         },
@@ -39,8 +42,13 @@ const router = createBrowserRouter([
         },
         {
             path: "/news/:id",
-            Component: NewsDetails,
+            element: (
+                <PrivateRoute>
+                <NewsDetails></NewsDetails>
+                </PrivateRoute>
+            ),
             loader: ()=> fetch("/news.json"),
+            hydrateFallbackElement: <Loading></Loading>
         }
     ])
 

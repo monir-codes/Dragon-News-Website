@@ -1,23 +1,43 @@
-import React, { use } from 'react';
-import { Link } from 'react-router';
+import React, { use, useState } from 'react';
+import { Link, useNavigate } from 'react-router';
 import { AuthContext } from '../AuthProvider/AuthProvider';
 
 const Register = () => {
 
-  const {createUser, setUser} = use(AuthContext)
+  const navigate = useNavigate();
+
+  const {createUser, setUser, updatedUser} = use(AuthContext)
+  const [nameError, setNameError] = useState(" ");
+  const [domainCheck, setDomainCheck] = useState(" ");
 
   const handleSubmit = (e)=>{
     e.preventDefault()
     const form = e.target
-
+    const photo = form.photo.value;
+    const name = form.name.value;
+    if(name.length < 6){
+      setNameError("name must have 6 charecters or long")
+    }
     const email = form.email.value;
+    if(!email.includes(".com")){
+      setDomainCheck("must have '.com' domain")
+    }
+
     const password = form.password.value;
     console.log(email, password)
 
     createUser(email, password)
     .then(result => {
       // console.log(result.user)
-      setUser(result.user)
+      const user = result.user;
+      updatedUser({displayName: name, photoURL: photo}).then(()=>{
+        setUser({...user, displayName: name, photoURL: photo})
+        navigate("/")
+
+      }).catch(error =>{
+        console.log(error)
+      })
+      setUser(user)
     })
     .catch((error)=> {
       console.log(error.message)
@@ -32,14 +52,20 @@ const Register = () => {
             {/* name  */}
           <label className="label font-semibold text-primary">Your Name</label>
           <input type="text" name='name' className="input" placeholder="Enter your name" required  />
+          {
+            nameError && <p className='text-xs text-red-600'>{nameError}</p>
+          }
 
           {/* photo url  */}
           <label className="label font-semibold text-primary">Photo URL</label>
-          <input type="text" name='photo' className="input" placeholder="Enter your photo url" required />
+          <input type="link" name='photo' className="input" placeholder="Enter your photo url" required />
 
           {/* email */}
           <label className="label font-semibold text-primary">Email</label>
           <input type="email" name='email' className="input" placeholder="Enter your email address" required />
+           {
+            domainCheck && <p className='text-xs text-red-600'>{domainCheck}</p>
+          }
 
           {/* password */}
           <label className="label font-semibold text-primary">Password</label>

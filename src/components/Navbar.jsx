@@ -19,13 +19,13 @@ const Navbar = () => {
             <div>
             {user && user.email}
             </div>
-            <div className='nav ml-28 space-x-4 text-center just'>
+            <div className='nav space-x-4 text-center '>
                 <NavLink className="text-accent" to="/">Home</NavLink>
                 <NavLink className="text-accent" to="/about">About</NavLink>
                 <NavLink className="text-accent" to="/career">Career</NavLink>
             </div>
-            <div className='login-btn flex gap-2'>
-            <img className="rounded-full" src={icon} alt="" />
+            <div className='login-btn flex gap-2 items-center'>
+            <img className="rounded-full w-12 h-12 object-cover" src={`${user ? user.photoURL : icon}`} alt="" />
             {
                 user ? (
                     <button onClick={handleLogOut} className='btn btn-primary'>LogOut</button>
